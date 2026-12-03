@@ -43,6 +43,10 @@ function assertSupportedTarget(target) {
  */
 export function desktopTargetBuildPaths(target, environment = process.env) {
   assertSupportedTarget(target)
+  return targetPaths(target, environment)
+}
+
+function targetPaths(target, environment) {
   const cacheRoot = environment.DSH_DESKTOP_PACKAGE_CACHE_DIR ?? BUILD_ROOT
   if (!cacheRoot.trim() || !isAbsolute(cacheRoot) || cacheRoot.includes('\0')) {
     throw new Error('desktop package: DSH_DESKTOP_PACKAGE_CACHE_DIR must be a nonempty absolute directory')
@@ -99,6 +103,20 @@ export function resolveDesktopTargetBuildPaths(
 }
 
 /**
+ * Select the local development payload, including native Linux x64.
+ * @param {NodeJS.ProcessEnv} env - Build environment.
+ * @param {NodeJS.Platform} hostPlatform - Development host platform.
+ * @param {string} hostArch - Development host architecture.
+ * @returns Development target and payload directories.
+ */
+export function developmentRuntime(env = process.env, hostPlatform = process.platform, hostArch = process.arch) {
+  const target = hostPlatform === 'linux' && hostArch === 'x64'
+    ? 'linux-x64' : resolveDesktopBuildTarget(env, hostPlatform, hostArch)
+  const { runtime, downloads } = targetPaths(target, env)
+  return { target, runtime, downloads }
+}
+
+/**
  * Resolve the primary-runtime directory an unpackaged development launch uses.
  * The build target fixes Windows to x64, so the shell cannot derive this directory from
  * the architecture of the process that launched it.
@@ -112,7 +130,7 @@ export function developmentRuntimeDirectory(
   hostPlatform = process.platform,
   hostArch = process.arch,
 ) {
-  return join(resolveDesktopTargetBuildPaths(env, hostPlatform, hostArch).runtime, 'primary-runtime')
+  return join(developmentRuntime(env, hostPlatform, hostArch).runtime, 'primary-runtime')
 }
 
 /**

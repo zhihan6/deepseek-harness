@@ -67,6 +67,8 @@ describe('desktop build paths', () => {
   })
 
   it('resolves the development primary runtime from the build target rather than the host architecture', () => {
+    expect(developmentRuntimeDirectory({}, 'linux', 'x64'))
+      .toContain(join('targets', 'linux-x64', 'runtime', 'primary-runtime'))
     expect(developmentRuntimeDirectory({}, 'darwin', 'arm64'))
       .toContain(join('targets', 'mac-arm64', 'runtime', 'primary-runtime'))
     expect(developmentRuntimeDirectory({}, 'darwin', 'x64'))

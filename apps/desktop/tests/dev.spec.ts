@@ -32,7 +32,7 @@ vi.mock('../scripts/native-package-builds.mjs', () => ({
 
 afterEach(() => { vi.unstubAllGlobals(); vi.restoreAllMocks(); vi.clearAllMocks(); state.nativeStatus = 0 })
 
-async function develop(platform: 'darwin' | 'win32', skipBuild = false) {
+async function develop(platform: 'darwin' | 'win32' | 'linux', skipBuild = false) {
   const host = process
   const argv = host.argv
   // Node's parseArgs reads the native process object, not the stubbed global.
@@ -68,7 +68,7 @@ it.each(['darwin', 'win32'] as const)('builds the native addons before launching
   expect(prepareDevelopmentApp).toHaveBeenCalledTimes(platform === 'darwin' ? 1 : 0)
 })
 
-it.each(['darwin', 'win32'] as const)('keeps --skip-build from compiling native addons on %s', async (platform) => {
+it.each(['darwin', 'win32', 'linux'] as const)('keeps --skip-build from compiling native addons on %s', async (platform) => {
   const { calls } = await develop(platform, true)
   expect(calls).toHaveLength(1)
   expect(calls[0]![0]).toBe(platform === 'darwin' ? 'fixture-macos-launcher' : 'fixture-electron')

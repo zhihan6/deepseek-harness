@@ -64,6 +64,19 @@ export function resolveDesktopTargetBuildPaths(
 ): DesktopTargetBuildPaths
 
 /**
+ * Select the local development payload, including native Linux x64.
+ * @param env - Build environment.
+ * @param hostPlatform - Development host platform.
+ * @param hostArch - Development host architecture.
+ * @returns Development target and payload directories.
+ */
+export function developmentRuntime(env?: NodeJS.ProcessEnv, hostPlatform?: NodeJS.Platform, hostArch?: string): {
+  target: DesktopAutoUpdateTarget | 'linux-x64'
+  runtime: string
+  downloads: string
+}
+
+/**
  * Resolve the primary-runtime directory an unpackaged development launch uses.
  * @param env - Packaging environment.
  * @param hostPlatform - Build-host platform used when no target override exists.

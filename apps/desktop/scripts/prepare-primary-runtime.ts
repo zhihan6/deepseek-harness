@@ -4,7 +4,7 @@ import { readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import { preparePrimaryRuntime as preparePayload, smokePrimaryRuntime as smokePayload } from '../../../scripts/primary-runtime/prepare.ts'
 import { parsePrimaryRuntime, workspaceDependencyPaths } from '../../../packages/skill/tool-workspace-dependencies/src/index.ts'
-import { resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
+import { type developmentRuntime, resolveDesktopBuildTarget, resolveDesktopTargetBuildPaths } from './desktop-build-paths.mjs'
 import { scrubWindowsSigningEnvironment } from './windows-sign.mjs'
 
 /**
@@ -12,10 +12,14 @@ import { scrubWindowsSigningEnvironment } from './windows-sign.mjs'
  * @param options - Signed Windows packaging defers execution until its supervised signing stage.
  * @returns Resolves after preparation and, unless deferred, native-target execution checks.
  */
-export async function preparePrimaryRuntime(options: { deferSmoke?: boolean } = {}): Promise<void> {
-  const paths = resolveDesktopTargetBuildPaths()
+export async function preparePrimaryRuntime(options: {
+  deferSmoke?: boolean
+  payload?: ReturnType<typeof developmentRuntime>
+} = {}): Promise<void> {
+  const paths = options.payload ?? resolveDesktopTargetBuildPaths()
   const { version } = JSON.parse(readFileSync(new URL('../package.json', import.meta.url), 'utf8')) as { version: string }
-  await preparePayload({ target: resolveDesktopBuildTarget(), output: paths.runtime, cache: paths.downloads, version })
+  const target = options.payload?.target ?? resolveDesktopBuildTarget()
+  await preparePayload({ target, output: paths.runtime, cache: paths.downloads, version })
   if (!options.deferSmoke) smokePrimaryRuntime(join(paths.runtime, 'primary-runtime'))
 }
 
